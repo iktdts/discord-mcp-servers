@@ -1,0 +1,5 @@
+FROM python:3.11-slim
+WORKDIR /app
+RUN pip install mcpo uv
+# Giphy MCP Operator - standardized on port 7700
+CMD ["uvx", "mcpo", "--port", "7700", "--server-type=streamable_http", "--", "http://giphymcp:6700/mcp"]

@@ -1,0 +1,452 @@
+MCP AI TOOL SERVER PLATFORM - TECHNICAL SPECIFICATIONS
+=======================================================
+
+Version: 1.0.0
+Last Updated: January 2026
+
+================================================================================
+1. PLATFORM OVERVIEW
+================================================================================
+
+The MCP AI Tool Server Platform is a comprehensive suite of Model Context 
+Protocol (MCP) servers designed to extend Large Language Model capabilities
+with external tool access. The platform implements the MCP specification
+using Streamable HTTP transport.
+
+================================================================================
+2. SYSTEM REQUIREMENTS
+================================================================================
+
+2.1 RUNTIME ENVIRONMENT
+------------------------
+- Docker Engine: 20.10+
+- Docker Compose: 2.0+
+- Python: 3.11+ (for local development)
+
+2.2 NETWORK REQUIREMENTS
+------------------------
+- Internal Docker network: intranet
+- Default port: 6700 (all MCP servers)
+- MCPO gateway port: 8000
+- HTTPS: 443 (via Traefik)
+
+2.3 EXTERNAL DEPENDENCIES
+-------------------------
+- Giphy API
+- YouTube Data API v3
+- WolframAlpha API
+- Tenor API v2
+- NVD (National Vulnerability Database) API
+- Piston Code Execution API
+- DuckDuckGo Search (no API key required)
+
+================================================================================
+3. MCP SERVER SPECIFICATIONS
+================================================================================
+
+3.1 GIPHY MCP SERVER
+--------------------
+Container: giphymcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - get_random_giphy_image(tag: Optional[str]) -> Dict
+    Returns random GIF, optionally filtered by tag
+    
+  - translate_to_giphy_image(phrase: str) -> Dict
+    Converts phrase to best matching GIF
+    
+  - search_giphy_gifs(query: str, limit: int, offset: int) -> Dict
+    Search GIFs with pagination
+    
+  - get_trending_gifs(limit: int) -> Dict
+    Returns trending GIFs
+    
+  - get_giphy_categories() -> Dict
+    Returns available GIF categories
+    
+  - get_giphy_search_suggestions(term: str) -> Dict
+    Returns search autocomplete suggestions
+
+Configuration:
+  - GIPHY_API_KEY (required)
+  - GIPHY_TRENDING_RATING (default: pg)
+  - GIPHY_MCP_SERVER_PORT (default: 6700)
+
+Features:
+  - WebP format prioritization for smaller file sizes
+  - Multiple rendition support (downsized, fixed_width, original)
+  - Content rating filters (g, pg, pg-13, r)
+
+3.2 YOUTUBE MCP SERVER
+----------------------
+Container: ytmcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - search_youtube_videos(query: str, max_results: int) -> Dict
+    Search videos by keyword
+    
+  - get_video_details(video_id: str) -> Dict
+    Get comprehensive video metadata
+    
+  - get_video_transcript(url: str, languages: List[str]) -> Dict
+    Extract video transcript with timestamp formatting
+    
+  - get_channel_info(channel_id: str) -> Dict
+    Get channel details and statistics
+    
+  - get_playlist_videos(playlist_id: str) -> Dict
+    List videos in a playlist
+    
+  - get_trending_videos(region_code: str) -> Dict
+    Get trending videos by region
+
+Configuration:
+  - YOUTUBE_API_KEY (required)
+  - YOUTUBE_MCP_SERVER_PORT (default: 6700)
+
+Features:
+  - Multiple URL format support (watch, short, embed, youtu.be)
+  - Manual transcript prioritization over auto-generated
+  - HH:MM:SS timestamp formatting
+  - YouTube Transcript API integration
+
+3.3 WOLFRAMALPHA MCP SERVER
+---------------------------
+Container: wamcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - calculate_math(expression: str) -> Dict
+    Perform mathematical calculations
+    
+  - get_scientific_data(topic: str) -> Dict
+    Retrieve scientific constants and data
+    
+  - query_knowledge(query: str) -> Dict
+    General knowledge queries
+
+Configuration:
+  - WOLFRAMALPHA_APP_ID (required)
+  - WOLFRAMALPHA_MCP_SERVER_PORT (default: 6700)
+
+Features:
+  - XML response parsing
+  - Priority pod extraction (Result, Solution, Answer)
+  - CVSS scoring integration
+  - Direct HTTP API calls (bypasses library header issues)
+
+3.4 PISTON MCP SERVER
+---------------------
+Container: pistonmcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - execute_code(language: str, code: str, version: Optional[str]) -> Dict
+    Execute code with automatic version selection
+    
+  - get_piston_runtimes() -> Dict
+    List all available language runtimes
+    
+  - get_available_language_versions(language: str) -> Dict
+    Get versions for specific language
+    
+  - get_piston_language_version(language: str) -> Dict
+    Get single version info
+
+Configuration:
+  - PISTON_API_BASE_URL (default: https://emkc.org/api/v2/piston)
+  - PISTON_MCP_PORT (default: 6700)
+
+Features:
+  - 50+ language support
+  - Automatic highest version selection
+  - Standard input (stdin) support
+  - Command-line arguments support
+  - Compile and run output separation
+
+3.5 CVE MCP SERVER
+------------------
+Container: cvemcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - get_recent_cves(limit: int, days_back: int) -> Dict
+    Get recent CVE entries
+    
+  - get_cve_details(cve_id: str) -> Dict
+    Get detailed CVE information
+    
+  - search_cves(keyword: str, severity: str) -> Dict
+    Search CVEs by criteria
+
+Configuration:
+  - NVD_API_KEY (optional, increases rate limits)
+  - CVE_MCP_PORT (default: 6700)
+
+Features:
+  - CVSS v2, v3.0, v3.1 scoring
+  - Severity classification (LOW, MEDIUM, HIGH, CRITICAL)
+  - CWE weakness extraction
+  - Date range filtering
+  - Reference link extraction
+
+3.6 TENOR MCP SERVER
+--------------------
+Container: tenormcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - search_tenor_gifs(query: str, limit: int) -> Dict
+    Search GIFs by keyword
+    
+  - get_trending_tenor_gifs(limit: int) -> Dict
+    Get trending GIFs
+    
+  - get_tenor_categories() -> Dict
+    Get available categories
+    
+  - get_tenor_search_suggestions(query: str) -> Dict
+    Get autocomplete suggestions
+
+Configuration:
+  - TENOR_API_KEY (required)
+  - TENOR_CONTENT_FILTER (default: medium)
+  - TENOR_LOCALE (default: en_US)
+  - TENOR_MCP_SERVER_PORT (default: 6700)
+
+Features:
+  - Tenor API v2 support
+  - Content safety filtering (off, low, medium, high)
+  - Multiple format support (tinygif, gif, mp4)
+  - Locale-aware search
+
+3.7 USER CONTEXT MCP SERVER
+---------------------------
+Container: usersmcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - get_user_context(user_id: int, n: int) -> List[Dict]
+    Get last N messages for a user
+    
+  - get_conversation_context(channel_id: int, minutes: int) -> List[Dict]
+    Get recent channel conversation
+    
+  - get_user_word_cloud(user_id: int, top_words: int) -> Dict
+    Generate word frequency data
+
+Configuration:
+  - USER_API_BASE_URL (required)
+  - USER_MCP_PORT (default: 6700)
+
+Features:
+  - Discord user ID integration
+  - Channel conversation history
+  - Time-based message retrieval
+  - Word frequency analytics
+  - User behavior insights
+
+3.8 SEARCH MCP SERVER
+---------------------
+Container: searchmcp
+Port: 6700
+Framework: FastMCP
+Transport: Streamable HTTP
+
+Tools:
+  - search_web(query: str, max_results: int) -> str
+    Perform web search
+
+Configuration:
+  - SEARCH_MCP_SERVER_PORT (default: 6700)
+
+Features:
+  - DuckDuckGo integration
+  - No API key required
+  - Privacy-respecting search
+  - Markdown-formatted results
+
+================================================================================
+4. PROTOCOL SPECIFICATIONS
+================================================================================
+
+4.1 MCP TRANSPORT
+-----------------
+Type: Streamable HTTP
+Endpoint: /mcp
+Method: POST
+Content-Type: application/json
+Format: JSON-RPC 2.0
+
+4.2 JSON-RPC METHODS
+--------------------
+- initialize: Establish session
+- tools/list: Enumerate available tools
+- tools/call: Execute a tool
+- notifications/cancelled: Cancel operation
+
+4.3 TOOL SCHEMA FORMAT
+----------------------
+{
+  "name": "tool_name",
+  "description": "Tool description",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "param_name": {
+        "type": "string",
+        "description": "Parameter description"
+      }
+    },
+    "required": ["param_name"]
+  }
+}
+
+================================================================================
+5. DEPLOYMENT CONFIGURATIONS
+================================================================================
+
+5.1 PRODUCTION (docker-compose.yml)
+-----------------------------------
+- Traefik reverse proxy
+- TLS with Cloudflare cert resolver
+- External domain routing
+- All 8 MCP servers
+
+5.2 FULL STACK (docker-compose-full.yml)
+----------------------------------------
+- All MCP servers
+- MCPO aggregation gateway
+- Traefik integration
+- Hot-reload configuration
+
+5.3 DEVELOPMENT (docker-compose-mcponly.yml)
+--------------------------------------------
+- MCP servers only
+- No reverse proxy
+- Internal network access
+
+5.4 GATEWAY MODE (docker-compose-mcpo.yml)
+------------------------------------------
+- Individual MCPO proxies
+- Per-server proxy instances
+- OpenAPI translation
+
+================================================================================
+6. INTERACTIVE CLIENT SPECIFICATIONS
+================================================================================
+
+Location: client/
+Entry Point: interactive_client.py
+
+Features:
+- Console-based menu interface
+- Color-coded output (ANSI)
+- Full JSON response display
+- Default parameter values
+- Environment variable configuration
+- Docker deployment support
+
+Dependencies:
+- fastmcp
+- python-dotenv
+- aiohttp
+
+================================================================================
+7. SECURITY SPECIFICATIONS
+================================================================================
+
+7.1 API KEY MANAGEMENT
+----------------------
+- Environment variable storage
+- .env file support
+- Docker secrets compatible
+
+7.2 NETWORK ISOLATION
+---------------------
+- Internal Docker network
+- No direct external port exposure (production)
+- TLS termination at Traefik
+
+7.3 CONTENT FILTERING
+---------------------
+- Giphy: Rating filters (g, pg, pg-13, r)
+- Tenor: Content filter levels (off, low, medium, high)
+- Search: Safe search options
+
+================================================================================
+8. EXTERNAL API INTEGRATIONS
+================================================================================
+
+| Service       | API Version | Rate Limits          | Key Required |
+|---------------|-------------|----------------------|--------------|
+| Giphy         | v1          | Varies by tier       | Yes          |
+| YouTube       | v3          | 10,000 units/day     | Yes          |
+| WolframAlpha  | v2          | 2,000/month (free)   | Yes          |
+| Tenor         | v2          | 50 req/sec           | Yes          |
+| NVD           | 2.0         | 5 req/30s (no key)   | Optional     |
+| Piston        | v2          | No hard limit        | No           |
+| DuckDuckGo    | N/A         | Best effort          | No           |
+
+================================================================================
+9. FILE STRUCTURE
+================================================================================
+
+mcp/
+├── docker-compose.yml           # Production deployment
+├── docker-compose-full.yml      # Full stack deployment
+├── docker-compose-mcponly.yml   # Development deployment
+├── docker-compose-mcpo.yml      # Gateway mode deployment
+├── mcpo-config.json             # MCPO server configuration
+├── .env.template                # Environment variable template
+├── .env                         # Environment variables (gitignored)
+├── README.md                    # Project overview
+├── LICENSE                      # MIT License
+├── docs/
+│   ├── INSTALLATION.md          # Installation guide
+│   ├── CONFIGURATION.md         # Configuration reference
+│   └── ARCHITECTURE.md          # Architecture documentation
+├── specs/
+│   └── specs.txt                # Technical specifications
+├── client/
+│   ├── interactive_client.py    # Interactive MCP client
+│   ├── docker-compose.yml       # Client container config
+│   ├── Dockerfile               # Client container build
+│   ├── requirements.txt         # Python dependencies
+│   └── start.sh                 # Client startup script
+├── servers/
+│   ├── giphy/
+│   │   ├── server.py
+│   │   ├── Dockerfile
+│   │   └── requirements.txt
+│   ├── youtube/
+│   ├── wolframalpha/
+│   ├── piston/
+│   ├── cve/
+│   ├── tenor/
+│   ├── usercontext/
+│   └── search/
+└── dockerfiles/
+    ├── Dockerfile.giphymcp
+    ├── Dockerfile.ytmcp
+    └── ... (additional Dockerfiles)
+
+================================================================================
+END OF SPECIFICATIONS
+================================================================================

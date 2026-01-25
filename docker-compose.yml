@@ -1,0 +1,173 @@
+---
+services:
+  giphymcp:
+    build:
+      context: .
+      dockerfile: servers/giphy/Dockerfile
+    container_name: giphymcp
+    restart: unless-stopped
+    environment:
+      #  - GIPHY_API_KEY=${GIPHY_API_KEY} # Ensure this is set in your .env file or environment
+      - LOG_LEVEL=INFO # Or DEBUG for more verbose logging
+      - GIPHY_MCP_SERVER_PORT=6700
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.giphymcp.rule=Host(`giphymcp.iktdts.com`)"
+      - "traefik.http.routers.giphymcp.entrypoints=websecure"
+      - "traefik.http.routers.giphymcp.tls=true"
+      - "traefik.http.routers.giphymcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.giphymcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  ytmcp:
+    build:
+      context: .
+      dockerfile: servers/youtube/Dockerfile
+    container_name: ytmcp
+    restart: unless-stopped
+    environment:
+      #   - YOUTUBE_API_KEY=${YOUTUBE_API_KEY}
+      - LOG_LEVEL=INFO
+      - YOUTUBE_MCP_SERVER_PORT=6700
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.ytmcp.rule=Host(`ytmcp.iktdts.com`)"
+      - "traefik.http.routers.ytmcp.entrypoints=websecure"
+      - "traefik.http.routers.ytmcp.tls=true"
+      - "traefik.http.routers.ytmcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.ytmcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  usersmcp:
+    build:
+      context: .
+      dockerfile: servers/usercontext/Dockerfile
+    container_name: usersmcp
+    restart: unless-stopped
+    environment:
+      - USER_API_BASE_URL=http://usercontext_api:9000/api/v1
+      - LOG_LEVEL=INFO
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.usersmcp.rule=Host(`usersmcp.iktdts.com`)"
+      - "traefik.http.routers.usersmcp.entrypoints=websecure"
+      - "traefik.http.routers.usersmcp.tls=true"
+      - "traefik.http.routers.usersmcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.usersmcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  wamcp:
+    build:
+      context: .
+      dockerfile: servers/wolframalpha/Dockerfile
+    container_name: wamcp
+    restart: unless-stopped
+    environment:
+      #- WOLFRAMALPHA_APP_ID=${WOLFRAMALPHA_APP_ID} # Pass the App ID from your .env file or host environment
+      - LOG_LEVEL=INFO
+      - WOLFRAMALPHA_MCP_SERVER_PORT=6700
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.wamcp.rule=Host(`wamcp.iktdts.com`)"
+      - "traefik.http.routers.wamcp.entrypoints=websecure"
+      - "traefik.http.routers.wamcp.tls=true"
+      - "traefik.http.routers.wamcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.wamcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  pistonmcp:
+    build:
+      context: .
+      dockerfile: servers/piston/Dockerfile
+    container_name: pistonmcp
+    restart: unless-stopped
+    environment:
+      - PISTON_MCP_PORT=6700
+      - PISTON_API_BASE_URL=https://emkc.org/api/v2/piston
+      - LOG_LEVEL=INFO
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.pistonmcp.rule=Host(`pistonmcp.iktdts.com`)"
+      - "traefik.http.routers.pistonmcp.entrypoints=websecure"
+      - "traefik.http.routers.pistonmcp.tls=true"
+      - "traefik.http.routers.pistonmcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.pistonmcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  cvemcp:
+    build:
+      context: .
+      dockerfile: servers/cve/Dockerfile
+    container_name: cvemcp
+    restart: unless-stopped
+    environment:
+      - CVE_MCP_PORT=6700
+      # - NVD_API_KEY=${NVD_API_KEY} # Optional: NVD API key for higher rate limits
+      - LOG_LEVEL=INFO
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.cvemcp.rule=Host(`cvemcp.iktdts.com`)"
+      - "traefik.http.routers.cvemcp.entrypoints=websecure"
+      - "traefik.http.routers.cvemcp.tls=true"
+      - "traefik.http.routers.cvemcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.cvemcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  tenormcp:
+    build:
+      context: .
+      dockerfile: servers/tenor/Dockerfile
+    container_name: tenormcp
+    restart: unless-stopped
+    environment:
+      - TENOR_MCP_SERVER_PORT=6700
+      # - TENOR_API_KEY=${TENOR_API_KEY} # Ensure this is set in your .env file or environment
+      - TENOR_CONTENT_FILTER=medium
+      - TENOR_LOCALE=en_US
+      - LOG_LEVEL=INFO
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.tenormcp.rule=Host(`tenormcp.iktdts.com`)"
+      - "traefik.http.routers.tenormcp.entrypoints=websecure"
+      - "traefik.http.routers.tenormcp.tls=true"
+      - "traefik.http.routers.tenormcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.tenormcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+  searchmcp:
+    build:
+      context: .
+      dockerfile: servers/search/Dockerfile
+    container_name: searchmcp
+    restart: unless-stopped
+    environment:
+      - SEARCH_MCP_SERVER_PORT=6700
+      - LOG_LEVEL=INFO
+    networks:
+      - intranet
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.searchmcp.rule=Host(`searchmcp.iktdts.com`)"
+      - "traefik.http.routers.searchmcp.entrypoints=websecure"
+      - "traefik.http.routers.searchmcp.tls=true"
+      - "traefik.http.routers.searchmcp.tls.certresolver=cloudflare"
+      - "traefik.http.services.searchmcp.loadbalancer.server.port=6700"
+      - "traefik.docker.network=intranet"
+
+networks:
+  intranet:
+    external: true

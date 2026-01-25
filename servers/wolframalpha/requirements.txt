@@ -1,0 +1,8 @@
+fastmcp
+fastapi
+uvicorn[standard]
+python-dotenv
+wolframalpha
+httpx
+pydantic
+typing-extensions

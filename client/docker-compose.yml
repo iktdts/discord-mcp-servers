@@ -1,0 +1,20 @@
+---
+services:
+  mcpclient:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mcpclient
+    restart: "no" # Don't restart automatically - this is a utility container
+    stdin_open: true # Enable interactive mode
+    tty: true # Allocate a pseudo-TTY for colors
+    networks:
+      - intranet
+    # Load environment variables from .env file
+    env_file:
+      - .env
+    # Default command runs interactive client
+    command: python interactive_client.py
+networks:
+  intranet:
+    external: true

@@ -1,0 +1,8 @@
+# mcp/requirements.txt
+fastmcp
+pydantic
+fastapi
+uvicorn[standard]
+aiohttp
+python-dotenv
+typing-extensions
