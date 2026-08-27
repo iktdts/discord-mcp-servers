@@ -180,7 +180,7 @@ async def search_tenor_gifs(
         logger.exception(f"Unexpected error in search_tenor_gifs for query '{query}': {e}")
         return {"error": f"An unexpected error occurred: {str(e)}"}
 
-@mcp.tool()
+#@mcp.tool()
 async def get_trending_tenor_gifs(
     limit: Annotated[
         Optional[int],
